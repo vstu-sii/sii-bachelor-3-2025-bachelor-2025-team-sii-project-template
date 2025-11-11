@@ -2,6 +2,7 @@
 
 > ER-диаграмма:
 
+![photo_2025-11-12_01-21-14](https://github.com/user-attachments/assets/b17ae74d-d3fe-4cb9-954a-9bd28f81e7d3)
 
 ---
 
