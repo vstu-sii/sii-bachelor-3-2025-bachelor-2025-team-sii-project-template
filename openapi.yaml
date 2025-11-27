@@ -1,0 +1,197 @@
+openapi: 3.0.3
+info:
+  title: Inventory AI API
+  version: "1.0"
+  description: >
+    API для проекта "Автоматическая инвентаризация вещей по фото полок".
+    Заглушка без реализации, описывает конечные точки и структуры данных.
+
+servers:
+  - url: http://localhost:8000
+    description: Локальный сервер
+
+paths:
+
+  /users/register:
+    post:
+      summary: Регистрация пользователя
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+                - name
+                - email
+                - password
+      responses:
+        "201":
+          description: Пользователь создан
+        "400":
+          description: Ошибка валидации
+
+  /users/login:
+    post:
+      summary: Авторизация пользователя
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+                - email
+                - password
+      responses:
+        "200":
+          description: Успешная авторизация
+        "401":
+          description: Неверный email или пароль
+
+  /shelves:
+    get:
+      summary: Список всех полок
+      responses:
+        "200":
+          description: Массив полок
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Shelf"
+
+  /photos:
+    post:
+      summary: Загрузка фото полки
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                shelf_id:
+                  type: integer
+                photo:
+                  type: string
+                  format: binary
+              required:
+                - shelf_id
+                - photo
+      responses:
+        "201":
+          description: Фото загружено
+
+  /ai_results/{photo_id}:
+    get:
+      summary: Получить результат AI по фото
+      parameters:
+        - name: photo_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Результат AI
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AIResult"
+
+components:
+  schemas:
+
+    User:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        email:
+          type: string
+
+    Shelf:
+      type: object
+      properties:
+        shelf_id:
+          type: integer
+        location:
+          type: string
+        description:
+          type: string
+
+    Photo:
+      type: object
+      properties:
+        photo_id:
+          type: integer
+        shelf_id:
+          type: integer
+        user_id:
+          type: integer
+        path:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    AIResult:
+      type: object
+      properties:
+        ai_result_id:
+          type: integer
+        photo_id:
+          type: integer
+        confidence:
+          type: number
+        processing_time:
+          type: integer
+
+    Item:
+      type: object
+      properties:
+        item_id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        barcode:
+          type: string
+        weight:
+          type: number
+        volume:
+          type: number
+
+    InventoryRecord:
+      type: object
+      properties:
+        record_id:
+          type: integer
+        shelf_id:
+          type: integer
+        item_id:
+          type: integer
+        quantity:
+          type: integer
+        last_updated:
+          type: string
+          format: date-time
